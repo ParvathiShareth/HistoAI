@@ -1,0 +1,25 @@
+project:
+  name: HistoAI
+  dataset: PCam
+  seed: 42
+
+data:
+  train_images: data/raw/pcam/camelyonpatch_level_2_split_train_x.h5
+  train_labels: data/raw/pcam/camelyonpatch_level_2_split_train_y.h5
+  val_images: data/raw/pcam/camelyonpatch_level_2_split_valid_x.h5
+  val_labels: data/raw/pcam/camelyonpatch_level_2_split_valid_y.h5
+  image_size: 96
+  channels: 3
+
+training:
+  batch_size: 8
+  num_workers: 0
+  epochs: 5
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  cpu_threads: 2
+  device: cpu
+
+output:
+  checkpoint_dir: results/checkpoints
+  log_dir: results/logs

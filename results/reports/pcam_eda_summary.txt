@@ -1,0 +1,16 @@
+PCam EDA SUMMARY
+=============================================
+Number of images: 2000
+Image dimensions: (96, 96, 3)
+Image dtype: uint8
+Pixel range: 0 - 255
+
+CLASS DISTRIBUTION
+Class 0: 1008 (50.40%)
+Class 1: 992 (49.60%)
+
+RGB CHANNEL STATISTICS
+Means: [178.59502826605902, 137.25151079644098, 176.28998312717013]
+Standard deviations: [59.70174682981266, 70.79380177472818, 54.07595442742741]
+
+EDA completed successfully.

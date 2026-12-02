@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+conda/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# PCam dataset
+data/raw/
+data/processed/*.npz
+*.h5
+*.h5.gz
+
+# Model checkpoints
+*.pt
+*.pth
+*.ckpt
+
+# Training logs
+results/logs/
+results/checkpoints/
+
+# System files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary files
+*.tmp
+*.part
