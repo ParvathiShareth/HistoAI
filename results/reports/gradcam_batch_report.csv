@@ -1,0 +1,11 @@
+sample_number,validation_index,true_label,predicted_label,confidence,prediction_status
+1,285,0,0,0.949,correct
+2,5533,0,0,0.9182,correct
+3,4017,0,0,0.9339,correct
+4,31095,0,1,0.7236,incorrect
+5,9242,0,1,0.5579,incorrect
+6,23927,1,1,0.7777,correct
+7,1812,1,1,0.7693,correct
+8,7575,1,1,0.8067,correct
+9,9997,1,0,0.6623,incorrect
+10,14432,1,0,0.7096,incorrect

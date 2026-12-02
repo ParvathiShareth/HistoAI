@@ -3,11 +3,11 @@
 
 **HistoAI** is a research-oriented deep learning project for binary histopathology image classification using the PatchCamelyon (PCam) dataset.
 
-The project focuses on developing a reproducible and computationally efficient deep learning workflow for histopathology image classification using PyTorch.
+The project focuses on developing a reproducible and computationally efficient deep learning workflow for histopathology image classification using PyTorch, with model evaluation and Grad-CAM-based visual explainability.
 
 > **Project Status: Work in Progress**
 >
-> Initial CNN development, exploratory data analysis, and preliminary subset-based evaluation have been completed. Full-dataset evaluation, architecture comparisons, and explainable AI integration are planned.
+> Initial CNN development, exploratory data analysis, preliminary subset-based evaluation, and Grad-CAM explainability implementation have been completed. Full-dataset evaluation, architecture comparisons, and further model optimization remain in progress.
 
 ---
 
@@ -23,8 +23,8 @@ HistoAI explores the application of convolutional neural networks to automated c
 - Implement memory-efficient loading of large HDF5 datasets.
 - Establish a reproducible model training and evaluation workflow.
 - Assess model performance using multiple classification metrics.
+- Integrate Grad-CAM for visual interpretation of model predictions.
 - Investigate additional deep learning architectures.
-- Integrate explainable AI techniques for model interpretability.
 
 ## 2. Dataset
 
@@ -63,6 +63,7 @@ The dataset is not included in this repository. Users must download the dataset 
 - **Machine Learning:** scikit-learn
 - **Visualization:** Matplotlib
 - **Configuration:** PyYAML
+- **Explainable AI:** Grad-CAM
 - **Environment:** Linux / Ubuntu (WSL2)
 
 ## 4. Project Structure
@@ -76,15 +77,23 @@ HistoAI/
 │   │   └── pcam/
 │   └── processed/
 ├── docs/
+├── models/
+├── notebooks/
 ├── results/
 │   ├── baseline/
 │   ├── figures/
 │   │   ├── eda/
-│   │   └── evaluation/
+│   │   ├── evaluation/
+│   │   └── explainability/
+│   │       └── batch/
 │   └── reports/
 ├── src/
 │   ├── evaluation/
 │   │   └── metrics.py
+│   ├── explainability/
+│   │   ├── gradcam.py
+│   │   ├── test_gradcam.py
+│   │   └── batch_gradcam.py
 │   ├── models/
 │   │   └── custom_cnn.py
 │   ├── pcam_dataset.py
@@ -213,7 +222,79 @@ Results are saved under `results/figures/evaluation/` and `results/reports/`.
 
 > **Important:** These are preliminary results obtained using a 512-image validation subset. They should not be interpreted as final benchmark performance. Evaluation on the complete validation set and official test set remains pending.
 
-## 10. Reproducibility
+## 10. Explainable AI: Grad-CAM
+
+Gradient-weighted Class Activation Mapping (Grad-CAM) was implemented to investigate the spatial regions contributing to the CNN's classification predictions.
+
+The implementation uses gradients flowing into the final convolutional layer to generate class-specific activation maps.
+
+### Implementation
+
+The explainability module includes:
+
+- Forward hooks to capture convolutional feature activations.
+- Backward hooks to capture gradients.
+- Gradient-based channel weighting.
+- Generation of class-specific activation maps.
+- ReLU activation and spatial upsampling.
+- Normalization and overlay visualization.
+
+The final convolutional layer (`model.features[8]`) of the custom CNN is used as the Grad-CAM target layer.
+
+### Single-Sample Explainability
+
+The single-sample implementation generates a three-panel visualization:
+
+1. Original histopathology image.
+2. Grad-CAM heatmap.
+3. Grad-CAM overlay on the original image.
+
+Output:
+
+`results/figures/explainability/gradcam_sample.png`
+
+### Batch Explainability Analysis
+
+A batch analysis workflow was developed to examine multiple validation samples.
+
+The workflow:
+
+- Scans a seeded subset of up to 2,048 validation samples.
+- Selects examples from both classes.
+- Includes correctly and incorrectly classified examples where available.
+- Generates individual Grad-CAM visualizations.
+- Produces a combined comparison panel.
+- Exports prediction information into a CSV report.
+
+The completed batch analysis generated 10 sample visualizations, comprising six correct and four incorrect predictions.
+
+**Important:** These ten examples were deliberately selected to include different prediction outcomes. Their distribution is not a measure of overall model accuracy.
+
+### Grad-CAM Visualizations
+
+**Combined comparison panel**
+
+![Multi-Sample Grad-CAM Comparison](results/figures/explainability/batch/gradcam_comparison_panel.png)
+
+Individual visualizations are available in:
+
+`results/figures/explainability/batch/`
+
+The combined comparison panel is exported at 600 DPI, while individual visualizations are exported at 300 DPI.
+
+### Batch Analysis Report
+
+Prediction details, including validation index, true label, predicted label, confidence, and prediction status, are recorded in:
+
+`results/reports/gradcam_batch_report.csv`
+
+### Interpretation and Limitations
+
+Grad-CAM provides a visual representation of image regions influencing a model's predicted class. It is an interpretability aid rather than a ground-truth tissue segmentation method.
+
+The generated heatmaps do not independently establish tumour localization or clinical relevance. Further validation against expert annotations would be required for such conclusions.
+
+## 11. Reproducibility
 
 The project incorporates reproducibility practices through:
 
@@ -222,9 +303,9 @@ The project incorporates reproducibility practices through:
 - Consistent dataset splits.
 - Saved model checkpoints.
 - Structured evaluation reports.
-- Modular implementation of dataset, model, training, and evaluation components.
+- Modular implementation of dataset, model, training, evaluation, and explainability components.
 
-## 11. Planned Improvements
+## 12. Planned Improvements
 
 The following extensions are planned:
 
@@ -233,11 +314,11 @@ The following extensions are planned:
 - Implementation of ResNet18 and EfficientNet architectures.
 - Comparative analysis of custom and pretrained CNN models.
 - Data augmentation and hyperparameter optimization.
-- Grad-CAM-based model interpretability.
 - Training and validation learning curves.
 - Detailed error analysis and model comparison.
+- Further explainability analysis and validation.
 
-## 12. Installation and Execution
+## 13. Installation and Execution
 
 ### Clone the repository
 
@@ -285,14 +366,27 @@ python src/train.py
 python src/evaluate.py
 ```
 
-## 13. Limitations
+### Generate single-sample Grad-CAM
+
+```bash
+python src/explainability/test_gradcam.py
+```
+
+### Generate batch Grad-CAM visualizations
+
+```bash
+python src/explainability/batch_gradcam.py
+```
+
+## 14. Limitations
 
 - Current model performance is based on a limited training and validation subset.
 - Full validation and independent test-set evaluation are pending.
 - The current architecture is a baseline CNN and requires comparison with established architectures.
+- Grad-CAM visualizations are qualitative explanations and do not establish biological or clinical validity.
 - The project is intended for research and educational purposes and is not a clinically validated diagnostic system.
 
-## 14. References
+## 15. References
 
 1. Veeling, B. S., Linmans, J., Winkens, J., Cohen, T., & Welling, M. (2018). *Rotation Equivariant CNNs for Digital Pathology*. MICCAI 2018.
    https://arxiv.org/abs/1806.03962
